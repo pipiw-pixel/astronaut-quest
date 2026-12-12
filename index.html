@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1E88F7">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>ASTRONAUT QUEST: Misi Menjelajahi Rotasi Bumi</title>
+<style>
+:root{--sky:#D9F6FF;--blue:#1E88F7;--deep:#1B4FD8;--ink:#14336B;--purple:#7B4FE0;--gold:#FFB82E;--cyan:#5EE7FF;--green:#42C96B;--red:#FF5574;--line:#B9DDFF;--lip:#8CC2F5}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:ui-rounded,"Nunito","Segoe UI",system-ui,sans-serif;font-weight:800;color:var(--ink);background:linear-gradient(#7FE3FF,#3FA9FF 55%,#1E88F7);overflow-x:hidden}
+body.sp,body.sp *{cursor:none!important}
+#bg,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#bg{z-index:0}#fx{z-index:9999}
+.planet{position:fixed;z-index:0;border-radius:50%;pointer-events:none}
+.p1{width:110px;height:110px;top:6%;left:-30px;background:radial-gradient(circle at 35% 30%,#B79BFF,#7B4FE0);box-shadow:0 0 0 0 #0000}
+.p1::after{content:"";position:absolute;left:-30%;right:-30%;top:42%;height:22%;border:6px solid #E3D6FF;border-radius:50%;transform:rotate(-14deg)}
+.p2{width:70px;height:70px;bottom:14%;right:-18px;background:radial-gradient(circle at 35% 30%,#FFE08A,#FFB82E)}
+.cloud{position:fixed;left:-5%;right:-5%;bottom:-40px;height:110px;z-index:0;pointer-events:none;background:radial-gradient(circle at 10% 100%,#FFC9EE 0 60px,#0000 61px),radial-gradient(circle at 35% 100%,#E6D8FF 0 70px,#0000 71px),radial-gradient(circle at 65% 100%,#FFD9F2 0 65px,#0000 66px),radial-gradient(circle at 90% 100%,#D6ECFF 0 72px,#0000 73px)}
+.screen{position:relative;z-index:1;min-height:100%;display:none;flex-direction:column;align-items:center;padding:14px 14px 40px;max-width:860px;margin:0 auto}
+.screen.on{display:flex}
+button{font:inherit;color:inherit;border:0;background:none}
+.btn{min-height:50px;padding:12px 26px;border-radius:18px;color:#fff;font-size:1.1rem;letter-spacing:.5px;background:var(--blue);box-shadow:0 6px 0 var(--deep),0 10px 18px #0a3a8a44;transition:transform .12s,box-shadow .12s,filter .12s;cursor:pointer}
+.btn.go{background:var(--green);box-shadow:0 6px 0 #1F9A47,0 10px 18px #0a3a8a44}
+.btn.wh{background:#fff;color:var(--deep);box-shadow:0 6px 0 var(--lip),0 10px 18px #0a3a8a33}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--deep)}
+:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.panel{background:#ffffffee;border:4px solid #fff;border-radius:28px;box-shadow:0 8px 0 #ffffff88,0 14px 30px #0a3a8a33;padding:18px}
+/* MENU */
+#menu{justify-content:center;text-align:center;gap:14px}
+.title{font-size:clamp(2.2rem,9vw,4.2rem);line-height:.95;font-weight:900;color:#fff;letter-spacing:1px;text-shadow:0 5px 0 var(--deep),0 0 0 #0000;-webkit-text-stroke:2px var(--deep);paint-order:stroke fill}
+.title small{display:block;margin-top:10px;font-size:clamp(.95rem,3.4vw,1.3rem);color:var(--gold);-webkit-text-stroke:1px var(--ink);text-shadow:0 3px 0 var(--ink)}
+.stage{position:relative;width:min(300px,80vw);height:200px;display:grid;place-items:center}
+.earth{position:relative;width:150px;height:150px;border-radius:50%;overflow:hidden;background:#2E9BFF;box-shadow:inset -18px -14px 0 #0b4fc055,inset 6px 6px 0 #ffffff44,0 0 0 6px #fff,0 10px 0 6px #ffffff66}
+.earth i{position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 150'%3E%3Cg fill='%2342C96B'%3E%3Cpath d='M30 40q30-22 60-6 18 20-6 36-18 6-26 28-20 6-30-18-8-22 2-40z'/%3E%3Cpath d='M140 20q30-10 44 14 4 20-12 28 6 22-10 40-22 8-26-14-4-26-12-34 4-18 16-34z'/%3E%3Cpath d='M220 80q26-14 50 2 12 18-8 30-24 8-42-6-6-14 0-26z'/%3E%3C/g%3E%3Cg fill='%23fff' opacity='.85'%3E%3Cellipse cx='80' cy='120' rx='24' ry='7'/%3E%3Cellipse cx='200' cy='38' rx='20' ry='6'/%3E%3C/g%3E%3C/svg%3E") repeat-x;background-size:300px 150px;animation:rot 12s linear infinite}
+@keyframes rot{to{background-position:300px 0}}
+.earth.sm{width:64px;height:64px;box-shadow:inset -8px -6px 0 #0b4fc055,0 0 0 4px #fff}.earth.sm i{background-size:128px 64px;animation-name:rot2}
+@keyframes rot2{to{background-position:128px 0}}
+.astro{position:absolute;right:-6px;top:-4px;font-size:64px;animation:fl 3.2s ease-in-out infinite;filter:drop-shadow(0 6px 0 #14336b33)}
+@keyframes fl{50%{transform:translateY(-12px) rotate(8deg)}}
+#menu p.d{max-width:520px;font-size:1.05rem;line-height:1.45}
+.steps{display:none;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;text-align:left;width:100%}
+.steps.on{display:grid}
+.steps div{background:#E9F7FF;border:3px solid var(--line);border-radius:18px;padding:12px;font-size:.95rem}
+.steps b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--ink);margin-right:6px}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+/* GAME */
+.hud{width:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ib{width:46px;height:46px;border-radius:15px;background:#fff;font-size:1.3rem;box-shadow:0 4px 0 var(--lip);cursor:pointer;display:grid;place-items:center}
+.ib.off{opacity:.55;filter:grayscale(1)}
+.prog{flex:1;min-width:120px;height:20px;border-radius:12px;background:#ffffffaa;border:3px solid #fff;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,var(--gold) 0 10px,#FF8A1E 10px 20px);border-radius:12px;transition:width .4s}
+.pill{background:#fff;border-radius:14px;padding:7px 12px;box-shadow:0 4px 0 var(--lip);font-size:1rem;white-space:nowrap}
+#hearts{letter-spacing:2px}
+.tbar{width:100%;height:16px;border-radius:10px;background:#ffffff99;border:3px solid #fff;overflow:hidden;position:relative;margin-bottom:12px}
+.tbar i{display:block;height:100%;width:100%;background:var(--cyan);transition:background .3s}
+.tbar.low i{background:var(--red)}
+.tbar.low{animation:pl .5s infinite alternate}
+@keyframes pl{to{transform:scale(1.015)}}
+.qwrap{width:100%;display:flex;gap:12px;align-items:center}
+.qmeta{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:70px}
+.qmeta .t{font-size:1.5rem;font-weight:900;color:var(--deep)}
+.qbox{flex:1;font-size:clamp(1.05rem,3.6vw,1.45rem);line-height:1.35;font-weight:900}
+.qbox b{color:var(--red);text-decoration:underline wavy}
+.qn{font-size:.85rem;color:var(--blue);margin-bottom:4px}
+.cards{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 8px}
+@media(max-width:600px){.cards{grid-template-columns:1fr}.qmeta{min-width:56px}}
+.card{min-height:72px;display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px;border-radius:22px;background:#fff;border:4px solid var(--line);box-shadow:0 7px 0 var(--lip),0 12px 20px #0a3a8a22;font-size:1.05rem;cursor:pointer;transition:transform .12s,box-shadow .12s,background .2s,border-color .2s}
+.card .l{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--blue);color:#fff;font-size:1.25rem;font-weight:900;box-shadow:0 3px 0 var(--deep)}
+.card .tx{flex:1}.card .m{font-size:1.5rem;display:none}
+.card:hover:not(:disabled){transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 10px 0 var(--lip),0 0 22px #5EE7FFcc}
+.card:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 var(--lip)}
+.card:disabled{cursor:default}
+.card.ok{background:#C9F7D4;border-color:var(--green);box-shadow:0 7px 0 #1F9A47}
+.card.no{background:#FFD6DD;border-color:var(--red);box-shadow:0 7px 0 #C62B4B}
+.card.ok .l{background:var(--green);box-shadow:0 3px 0 #1F9A47}
+.card.no .l{background:var(--red);box-shadow:0 3px 0 #C62B4B}
+.card.ok .m,.card.no .m{display:block}
+.card.dim{opacity:.6}
+#exp{width:100%;display:none;gap:10px;flex-direction:column;margin-top:8px;font-size:1rem;line-height:1.45}
+#exp.on{display:flex}
+#exp h3{font-size:1.25rem}
+#exp.ok h3{color:#1F9A47}#exp.no h3{color:#D12F50}
+#pop{position:fixed;left:50%;top:38%;z-index:50;pointer-events:none;font-size:clamp(2.4rem,11vw,4.5rem);font-weight:900;color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink);opacity:0;transform:translate(-50%,-50%)}
+#pop.show{animation:pop 1s ease-out}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1;transform:translate(-50%,-60%) scale(1)}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
+.shake{animation:sh .4s}
+@keyframes sh{20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+/* RESULT */
+#result{text-align:center;gap:12px}
+.rank{font-size:clamp(1.8rem,7vw,2.8rem);font-weight:900;color:#fff;-webkit-text-stroke:2px var(--deep);paint-order:stroke fill;text-shadow:0 4px 0 var(--deep)}
+.big{font-size:3.4rem;animation:fl 2.4s ease-in-out infinite}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;width:100%}
+.stats div{background:#fff;border-radius:18px;padding:10px;box-shadow:0 5px 0 var(--lip)}
+.stats b{display:block;font-size:1.7rem;color:var(--deep)}
+.rec{width:100%;text-align:left;display:flex;flex-direction:column;gap:8px;font-size:.95rem}
+.rec div{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:14px;background:#F2FAFF}
+.rec .s{flex:none;font-weight:900}
+.rec small{display:block;color:#3b5a8f}
+@media(prefers-reduced-motion:reduce){.astro,.big,.earth i{animation-duration:30s}.tbar.low{animation:none}}
+</style>
+</head>
+<body class="sp">
+<canvas id="bg"></canvas>
+<div class="planet p1"></div><div class="planet p2"></div><div class="cloud"></div>
+<canvas id="fx"></canvas>
+<div id="pop" aria-hidden="true"></div>
+
+<!-- MENU -->
+<main id="menu" class="screen on">
+  <h1 class="title">ASTRONAUT<br>QUEST<small>Misi Menjelajahi Rotasi Bumi</small></h1>
+  <div class="stage"><div class="earth"><i></i></div><div class="astro" aria-hidden="true">🧑‍🚀</div></div>
+  <p class="d panel">Kamu astronot di stasiun luar angkasa. Amati Bumi dari orbit dan jawab 10 soal IPA tentang rotasi Bumi. Hati-hati, nyawamu hanya 3!</p>
+  <div class="steps" id="steps">
+    <div><b>1</b>Baca soal yang muncul.</div>
+    <div><b>2</b>Pilih jawaban sebelum 20 detik habis. Jawaban langsung terkunci.</div>
+    <div><b>3</b>Baca penjelasan, lalu tekan LANJUT. Keyboard: 1–4 atau A–D.</div>
+  </div>
+  <div class="row">
+    <button class="btn go" id="bStart">MULAI MISI</button>
+    <button class="btn wh" id="bHow" aria-expanded="false">CARA BERMAIN</button>
+  </div>
+  <div class="row"><button class="ib" id="snd0" aria-label="Suara">🔊</button><button class="ib" id="spk0" aria-label="Efek sparkle">✨</button></div>
+</main>
+
+<!-- GAME -->
+<main id="game" class="screen">
+  <div class="hud">
+    <button class="ib" id="bHome" aria-label="Kembali ke menu">🏠</button>
+    <div class="prog" role="progressbar" aria-label="Progres soal"><i id="prog"></i></div>
+    <div class="pill" id="hearts" aria-label="Nyawa"></div>
+  </div>
+  <div class="hud">
+    <div class="pill">⭐ <span id="score">0</span></div>
+    <div class="pill" id="streak">🔥 0</div>
+    <div style="flex:1"></div>
+    <button class="ib" id="snd" aria-label="Suara">🔊</button>
+    <button class="ib" id="spk" aria-label="Efek sparkle">✨</button>
+  </div>
+  <div class="tbar" id="tbar"><i id="tfill"></i></div>
+  <div class="panel qwrap">
+    <div class="qmeta"><div class="earth sm"><i></i></div><div class="t" id="tnum">20</div></div>
+    <div><div class="qn" id="qn">Soal 1/10</div><div class="qbox" id="qbox"></div></div>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div class="panel" id="exp" aria-live="polite"><h3 id="eh"></h3><div id="et"></div><button class="btn go" id="bNext" style="align-self:flex-end">LANJUT</button></div>
+</main>
+
+<!-- RESULT -->
+<main id="result" class="screen">
+  <div class="big" id="rEmo">🏆</div>
+  <div class="rank" id="rRank"></div>
+  <div class="panel" id="rMsg" style="width:100%"></div>
+  <div class="stats" id="rStats"></div>
+  <div class="rec" id="rRec"></div>
+  <div class="row"><button class="btn go" id="bAgain">MAIN LAGI</button><button class="btn wh" id="bMenu">KEMBALI KE MENU</button></div>
+</main>
+
+<script>
+"use strict";
+/* ============ 1. DATA SOAL (guru bisa mengganti/menambah di sini) ============
+   o = pilihan jawaban, a = indeks jawaban benar (0-3) pada array o, e = penjelasan */
+const QUESTIONS=[
+{q:"Apa yang dimaksud dengan rotasi bumi?",o:["Perputaran bumi mengelilingi matahari","Perputaran bumi pada porosnya","Perputaran bulan mengelilingi bumi","Perputaran matahari pada porosnya"],a:1,e:"Rotasi bumi adalah perputaran bumi pada porosnya. Perputaran bumi mengelilingi matahari disebut revolusi."},
+{q:"Waktu yang dibutuhkan bumi untuk satu kali rotasi penuh adalah sekitar...",o:["12 jam","24 jam","30 hari","365 hari"],a:1,e:"Satu kali rotasi bumi memerlukan waktu sekitar 24 jam (tepatnya 23 jam 56 menit terhadap bintang), yang kita sebut satu hari."},
+{q:"Bumi berotasi dengan arah...",o:["Dari timur ke barat","Dari barat ke timur","Dari utara ke selatan","Dari selatan ke utara"],a:1,e:"Bumi berotasi dari barat ke timur, berlawanan arah jarum jam jika dilihat dari atas Kutub Utara."},
+{q:"Peristiwa berikut yang merupakan dampak rotasi bumi adalah...",o:["Pergantian siang dan malam","Pergantian musim","Terjadinya gerhana bulan","Perubahan lamanya waktu satu tahun"],a:0,e:"Karena bumi berotasi, bagian bumi yang menghadap matahari mengalami siang dan bagian lainnya mengalami malam, lalu bergantian terus-menerus."},
+{q:"Matahari tampak terbit di timur dan terbenam di barat. Gerak semu harian matahari ini terjadi karena...",o:["Matahari mengelilingi bumi setiap hari","Bumi berotasi dari barat ke timur","Bumi berevolusi mengelilingi matahari","Bulan menghalangi cahaya matahari"],a:1,e:"Matahari sebenarnya tidak bergerak mengelilingi bumi. Gerakannya hanya tampak semu akibat rotasi bumi dari barat ke timur."},
+{q:"Di Yogyakarta (WIB) waktu menunjukkan pukul 10.00. Pada saat yang sama, waktu di Makassar (WITA) menunjukkan pukul...",o:["09.00","10.00","11.00","12.00"],a:2,e:"WITA lebih cepat 1 jam daripada WIB, sehingga ketika di Yogyakarta pukul 10.00 WIB, di Makassar pukul 11.00 WITA."},
+{q:"Bumi berotasi 360° dalam 24 jam. Setiap selisih bujur 15° menimbulkan perbedaan waktu sebesar...",o:["1 jam","15 menit","2 jam","24 jam"],a:0,e:"360° dibagi 24 jam sama dengan 15° per jam. Jadi, setiap selisih bujur 15° menyebabkan perbedaan waktu 1 jam."},
+{q:"Akibat rotasi bumi, arah angin di belahan bumi utara dibelokkan ke arah...",o:["Kanan","Kiri","Atas","Tidak dibelokkan"],a:0,e:"Rotasi bumi membelokkan arah angin ke kanan di belahan bumi utara dan ke kiri di belahan bumi selatan (efek Coriolis)."},
+{q:"Akibat rotasi bumi, bentuk bumi menjadi...",o:["Bulat sempurna","Pepat di kutub dan menggembung di khatulistiwa","Pepat di khatulistiwa dan menggembung di kutub","Berbentuk kubus"],a:1,e:"Rotasi membuat bagian khatulistiwa sedikit menggembung dan bagian kutub sedikit pepat, sehingga bumi tidak bulat sempurna."},
+{q:"Manakah yang <b>BUKAN</b> dampak rotasi bumi?",o:["Pergantian siang dan malam","Perbedaan waktu di berbagai daerah","Pergantian musim","Gerak semu harian matahari"],a:2,e:"Pergantian musim disebabkan oleh revolusi bumi dan kemiringan sumbu bumi (sekitar 23,5°), bukan oleh rotasi bumi."}
+];
+const CFG={n:10,time:20,lives:3,base:100,bonus:2};
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ============ 2. AUDIO (Web Audio API, dibuat setelah interaksi pertama) ============ */
+const Audio_={ctx:null,on:true,mus:null,step:0,
+  init(){if(!this.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;this.ctx=new C();this.music()}if(this.ctx.state==="suspended")this.ctx.resume()},
+  tone(f,d,type="sine",delay=0,vol=.06){if(!this.on||!this.ctx)return;const c=this.ctx,t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d)},
+  click(){this.tone(660,.08,"triangle")},
+  start(){[523,659,784,1046].forEach((f,i)=>this.tone(f,.18,"square",i*.09,.04))},
+  pick(){this.tone(440,.07,"triangle")},
+  good(){[659,880,1175].forEach((f,i)=>this.tone(f,.2,"triangle",i*.08))},
+  bad(){this.tone(220,.25,"sawtooth",0,.04);this.tone(165,.3,"sawtooth",.15,.04)},
+  timeout(){[392,330,262].forEach((f,i)=>this.tone(f,.22,"square",i*.14,.035))},
+  end(){[523,659,784,659,784,1046].forEach((f,i)=>this.tone(f,.25,"triangle",i*.12))},
+  music(){const n=[262,330,392,523,392,330,294,392];this.mus=setInterval(()=>{if(this.on&&!document.hidden)this.tone(n[this.step++%n.length],.5,"sine",0,.018)},420)},
+  set(v){this.on=v}};
+
+/* ============ 3. LATAR BINTANG (canvas) ============ */
+const BG=(()=>{const c=$("bg"),x=c.getContext("2d");let W,H,S=[];
+  function size(){W=c.width=innerWidth;H=c.height=innerHeight;S=Array.from({length:Math.min(90,W*H/12000|0)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.8+.6,p:Math.random()*6}))}
+  function draw(t){x.clearRect(0,0,W,H);for(const s of S){x.globalAlpha=.35+.55*Math.abs(Math.sin(t/900+s.p));x.fillStyle="#fff";x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()}requestAnimationFrame(draw)}
+  addEventListener("resize",size);size();requestAnimationFrame(draw)})();
+
+/* ============ 4. KURSOR & SPARKLE (Pointer Events + 1 canvas overlay) ============ */
+const FX=(()=>{const c=$("fx"),x=c.getContext("2d"),MAX=150,P=[];
+  const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const st={on:true,ready:false,mx:-99,my:-99,mouse:false,hov:false,run:false,last:0,tr:0};
+  const COL=["#FFD45C","#5EE7FF","#FFFFFF"];
+  function size(){const d=Math.min(devicePixelRatio||1,2);c.width=innerWidth*d;c.height=innerHeight*d;x.setTransform(d,0,0,d,0,0)}
+  function star(cx,cy,r,rot,fill,stroke){x.beginPath();for(let i=0;i<10;i++){const a=rot+i*Math.PI/5-Math.PI/2,R=i%2?r*.45:r;x.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R)}x.closePath();x.fillStyle=fill;x.fill();if(stroke){x.lineWidth=2;x.strokeStyle=stroke;x.lineJoin="round";x.stroke()}}
+  function add(px,py,cols,n,spd,life){for(let i=0;i<n&&P.length<MAX;i++){const a=Math.random()*6.283,v=Math.random()*spd;P.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:3+Math.random()*5,rot:Math.random()*6,l:0,life:life*(.7+Math.random()*.3),c:cols[Math.random()*cols.length|0]})}kick()}
+  function burst(px,py,kind){if(!st.on)return;const k={n:[COL,14],ok:[["#42F59B","#FFD45C","#fff"],26],no:[["#FF5574","#FF8FA3"],9]}[kind||"n"];add(px,py,k[0],reduce?Math.ceil(k[1]/2):k[1],kind==="ok"?7:5,.9)}
+  function kick(){if(!st.run){st.run=true;st.last=performance.now();requestAnimationFrame(loop)}}
+  function loop(t){const dt=Math.min(t-st.last,50)/1000;st.last=t;x.clearRect(0,0,innerWidth,innerHeight);
+    for(let i=P.length-1;i>=0;i--){const p=P[i];p.l+=dt;if(p.l>=p.life){P.splice(i,1);continue}const k=1-p.l/p.life;p.x+=p.vx*dt*60*.5;p.y+=p.vy*dt*60*.5+.2;p.vx*=.97;p.vy*=.97;p.rot+=.05;x.globalAlpha=k;star(p.x,p.y,p.r*(.4+k*.6),p.rot,p.c)}
+    x.globalAlpha=1;
+    if(st.on&&st.mouse&&st.ready){const s=(st.hov?1.5:1)*(1+.12*Math.sin(t/160)*(st.hov?1:.4));star(st.mx+8,st.my+10,14*s,0,"#FFD45C","#E08A00");star(st.mx+4,st.my+6,4*s,0,"#fff")}
+    if(P.length||(st.mouse&&st.on&&!document.hidden))requestAnimationFrame(loop);else st.run=false}
+  addEventListener("pointermove",e=>{st.mouse=e.pointerType==="mouse";st.mx=e.clientX;st.my=e.clientY;st.hov=!!(e.target.closest&&e.target.closest("button:not(:disabled)"));
+    if(st.on){const now=performance.now();if(now-st.tr>(reduce?140:45)){st.tr=now;add(e.clientX,e.clientY,COL,1,2,.8)}}kick()},{passive:true});
+  addEventListener("pointerdown",e=>{st.mx=e.clientX;st.my=e.clientY;burst(e.clientX,e.clientY,"n")},{passive:true});
+  addEventListener("resize",size);addEventListener("visibilitychange",()=>{if(!document.hidden)kick()});
+  function setOn(v){st.on=v;document.body.classList.toggle("sp",v&&st.ready);if(!v)P.length=0;kick()}
+  size();st.ready=true;document.body.classList.add("sp");
+  return{burst,setOn,get on(){return st.on}}})();
+
+/* ============ 5. STATE & QUIZ ENGINE ============ */
+const G={order:[],i:0,score:0,lives:3,streak:0,right:0,wrong:0,skip:0,locked:true,cur:null,rec:[],end:0,left:CFG.time*1000,paused:false,raf:0};
+
+function startGame(){
+  Object.assign(G,{order:shuffle(QUESTIONS).slice(0,CFG.n),i:0,score:0,lives:CFG.lives,streak:0,right:0,wrong:0,skip:0,rec:[]});
+  show("game");Audio_.start();loadQ()}
+
+function loadQ(){
+  const q=G.order[G.i];
+  // tiap pilihan membawa penanda ok (jawaban asli) sehingga penilaian tidak bergantung pada posisi kartu
+  G.cur={q,opts:shuffle(q.o.map((t,k)=>({t,ok:k===q.a})))};
+  G.locked=false;
+  $("qn").textContent="Soal "+(G.i+1)+"/"+G.order.length;
+  $("qbox").innerHTML=q.q;
+  $("prog").style.width=(G.i/G.order.length*100)+"%";
+  const box=$("cards");box.innerHTML="";
+  G.cur.opts.forEach((o,k)=>{const b=document.createElement("button");b.className="card";b.dataset.k=k;
+    b.setAttribute("aria-label","Pilihan "+"ABCD"[k]+": "+o.t);
+    b.innerHTML='<span class="l">'+"ABCD"[k]+'</span><span class="tx"></span><span class="m" aria-hidden="true"></span>';
+    b.querySelector(".tx").textContent=o.t;b.addEventListener("click",ev=>answer(k,ev));box.appendChild(b)});
+  $("exp").className="panel";$("exp").classList.remove("on","ok","no");
+  hud();G.left=CFG.time*1000;G.end=performance.now()+G.left;G.paused=false;
+  cancelAnimationFrame(G.raf);G.raf=requestAnimationFrame(tick)}
+
+function hud(){
+  $("score").textContent=G.score;$("streak").textContent="🔥 "+G.streak;
+  $("hearts").textContent="❤️".repeat(G.lives)+"🤍".repeat(Math.max(0,CFG.lives-G.lives));
+  $("hearts").setAttribute("aria-label","Nyawa tersisa "+G.lives)}
+
+/* Timer memakai selisih waktu nyata, bukan hitungan tick */
+function tick(){
+  if(G.locked||G.paused)return;
+  G.left=Math.max(0,G.end-performance.now());
+  const s=Math.ceil(G.left/1000);
+  $("tnum").textContent=s;$("tfill").style.width=(G.left/(CFG.time*1000)*100)+"%";
+  $("tbar").classList.toggle("low",G.left<=5000);
+  if(G.left<=0){settle(-1);return}
+  G.raf=requestAnimationFrame(tick)}
+
+function answer(k,ev){
+  if(G.locked)return;
+  Audio_.pick();
+  if(ev&&ev.clientX)FX.burst(ev.clientX,ev.clientY,G.cur.opts[k].ok?"ok":"no");
+  settle(k)}
+
+/* Satu-satunya pintu penilaian: G.locked mencegah klik ganda / balapan dengan timer */
+function settle(k){
+  if(G.locked)return;G.locked=true;cancelAnimationFrame(G.raf);
+  const {q,opts}=G.cur,cards=[...$("cards").children],ci=opts.findIndex(o=>o.ok);
+  const secs=Math.floor(G.left/1000);let status,gain=0;
+  cards.forEach(c=>c.disabled=true);
+  if(k>=0&&opts[k].ok){status="ok";gain=CFG.base+CFG.bonus*secs;G.score+=gain;G.right++;G.streak++}
+  else{status=k<0?"skip":"no";G.lives--;G.streak=0;k<0?G.skip++:G.wrong++}
+  cards.forEach((c,j)=>{if(j===ci){c.classList.add("ok");c.querySelector(".m").textContent="✔"}
+    else if(j===k){c.classList.add("no");c.querySelector(".m").textContent="✖"}else c.classList.add("dim")});
+  const eh=$("eh");
+  eh.textContent=status==="ok"?"✔ BENAR! +"+gain+" poin (bonus kecepatan "+CFG.bonus*secs+")":status==="skip"?"⏰ WAKTU HABIS! Nyawa berkurang 1":"✖ SALAH! Nyawa berkurang 1";
+  $("et").textContent="Jawaban benar: "+"ABCD"[ci]+". "+opts[ci].t+". "+q.e;
+  $("exp").className="panel on "+(status==="ok"?"ok":"no");
+  const last=G.lives<=0||G.i>=G.order.length-1;
+  $("bNext").textContent=last?"LIHAT HASIL":"LANJUT";
+  G.rec.push({q:q.q.replace(/<[^>]+>/g,""),s:status,a:opts[ci].t});
+  hud();$("tbar").classList.remove("low");
+  popText(status==="ok"?"BENAR!":status==="skip"?"WAKTU HABIS":"SALAH!",status==="ok");
+  if(status==="ok")Audio_.good();else{status==="skip"?Audio_.timeout():Audio_.bad();$("game").classList.remove("shake");void $("game").offsetWidth;$("game").classList.add("shake")}
+  if(k<0)FX.burst(innerWidth/2,innerHeight/3,"no");
+  $("bNext").focus({preventScroll:true});
+  $("exp").scrollIntoView({block:"nearest",behavior:"smooth"})}
+
+function popText(t,good){const p=$("pop");p.textContent=t;p.style.color=good?"#7CFFA8":"#FF8FA3";p.classList.remove("show");void p.offsetWidth;p.classList.add("show")}
+
+function next(){
+  if(!G.locked)return;Audio_.click();
+  if(G.lives<=0||G.i>=G.order.length-1){finish();return}
+  G.i++;loadQ();window.scrollTo(0,0)}
+
+function finish(){
+  cancelAnimationFrame(G.raf);Audio_.end();
+  const r=G.right,t=r>=8?["Komandan Misi","🏆","Luar biasa! Pemahamanmu tentang rotasi bumi sudah setingkat komandan. Pertahankan!"]:r>=5?["Astronot","🚀","Kerja bagus! Sedikit lagi kamu jadi Komandan Misi. Baca lagi penjelasan soal yang terlewat."]:["Kadet","🌟","Jangan menyerah! Setiap astronot hebat pernah jadi kadet. Coba lagi dan baca penjelasannya dengan teliti."];
+  $("rRank").textContent=t[0];$("rEmo").textContent=t[1];$("rMsg").textContent=t[2];
+  const st=[["Skor",G.score],["Benar",G.right],["Salah",G.wrong],["Terlewat",G.skip],["Nyawa","❤️ "+G.lives]];
+  $("rStats").innerHTML=st.map(a=>"<div>"+a[0]+"<b>"+a[1]+"</b></div>").join("");
+  const L={ok:"✔ Benar",no:"✖ Salah",skip:"⏰ Terlewat"},C={ok:"#1F9A47",no:"#D12F50",skip:"#C77700"};
+  $("rRec").innerHTML=G.rec.map((x,i)=>'<div><span class="s" style="color:'+C[x.s]+'">'+(i+1)+". "+L[x.s]+'</span><span>'+esc(x.q)+'<small>Jawaban benar: '+esc(x.a)+'</small></span></div>').join("");
+  show("result");burstAround()}
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function burstAround(){for(let i=0;i<4;i++)setTimeout(()=>FX.burst(innerWidth*(.2+Math.random()*.6),innerHeight*(.15+Math.random()*.3),"ok"),i*250)}
+
+/* ============ 6. UI ============ */
+function show(id){["menu","game","result"].forEach(s=>$(s).classList.toggle("on",s===id));window.scrollTo(0,0);if(id!=="game")cancelAnimationFrame(G.raf)}
+function setSnd(v){Audio_.set(v);["snd","snd0"].forEach(i=>{$(i).textContent=v?"🔊":"🔇";$(i).classList.toggle("off",!v)})}
+function setSpk(v){FX.setOn(v);["spk","spk0"].forEach(i=>$(i).classList.toggle("off",!v))}
+document.addEventListener("pointerdown",()=>Audio_.init(),{once:false});
+["snd","snd0"].forEach(i=>$(i).onclick=()=>{setSnd(!Audio_.on);Audio_.click()});
+["spk","spk0"].forEach(i=>$(i).onclick=()=>{setSpk(!FX.on)});
+$("bStart").onclick=startGame;$("bAgain").onclick=startGame;
+$("bMenu").onclick=()=>{Audio_.click();show("menu")};
+$("bHome").onclick=()=>{Audio_.click();show("menu")};
+$("bHow").onclick=()=>{Audio_.click();const o=$("steps").classList.toggle("on");$("bHow").setAttribute("aria-expanded",o)};
+$("bNext").onclick=next;
+
+/* Keyboard: 1-4 / A-D memilih; Enter / Spasi untuk LANJUT */
+addEventListener("keydown",e=>{
+  if(!$("game").classList.contains("on"))return;
+  const k=e.key.toLowerCase(),idx="1234".indexOf(k)>=0?"1234".indexOf(k):"abcd".indexOf(k);
+  if(!G.locked&&idx>=0&&k.length===1){e.preventDefault();answer(idx)}
+  else if(G.locked&&(e.key==="Enter"||e.key===" ")&&$("exp").classList.contains("on")){e.preventDefault();next()}});
+
+/* Jeda timer saat tab tidak aktif */
+document.addEventListener("visibilitychange",()=>{
+  if(!$("game").classList.contains("on")||G.locked)return;
+  if(document.hidden){G.left=Math.max(0,G.end-performance.now());G.paused=true;cancelAnimationFrame(G.raf)}
+  else if(G.paused){G.end=performance.now()+G.left;G.paused=false;G.raf=requestAnimationFrame(tick)}});
+setSnd(true);setSpk(true);
+if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));
+</script>
+</body>
+</html>
